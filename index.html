@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cadastro de Clientes</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header>
+      <h2>Cadastro de Clientes</h2>
+    </header>
+    <main class="container">
+      <div class="boxes">
+        <div class="box">
+          <h2>Cadastrar cliente</h2>
+          <p>Preencha os campos abaixo.</p>
+          <form id="form_clientes">
+            <label for="nome">Nome</label>
+            <input
+              id="nome"
+              type="text"
+              maxlength="55"
+              required
+              placeholder="Ex: Gabriel Medeiros"
+            />
+
+            <label for="email">E-Mail</label>
+            <input
+              id="email"
+              type="email"
+              maxlength="55"
+              required
+              placeholder="gabrielm@gmail.com"
+            />
+
+            <button type="submit" id="btn_cadastro">Cadastrar</button>
+            <p id="msg_cadastro"></p>
+          </form>
+        </div>
+
+        <div class="box">
+          <h3>Clientes cadastrados</h3>
+          <p id="msg_vazio">Não há clientes cadastrados ainda.</p>
+          <ul id="ul_clientes"></ul>
+        </div>
+      </div>
+
+      <footer>
+        <p>&copy; 2026 Lucas Barcellos. Todos os direitos reservados.</p>
+      </footer>
+    </main>
+    <script src="scripts.js"></script>
+  </body>
+</html>
