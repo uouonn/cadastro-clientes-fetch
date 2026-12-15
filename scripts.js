@@ -21,6 +21,7 @@ function renderC(cliente) {
     )
       .then((response) => {
         if (!response.ok) {
+          window.alert("Erro ao excluir cliente da lista.");
           throw new Error("Erro ao excluir cliente da lista.");
         }
         item.remove();
@@ -40,11 +41,21 @@ function renderC(cliente) {
 
 //Busca os clientes já salvos assim que a página carrega, e cria um <li> pra cada um deles
 fetch("https://6b20611c8adfc6ddf4fb584e.mockapi.io/clientes")
-  .then((response) => response.json())
+  .then((response) => {
+    if (!response.ok) {
+      window.alert("Erro na requisição.");
+      throw new Error("Erro na requisição.");
+    }
+    return response.json();
+  })
   .then((lista_cadastrados) => {
-    lista_cadastrados.forEach((cliente) => {
-      renderC(cliente);
-    });
+    lista_cadastrados
+      .forEach((cliente) => {
+        renderC(cliente);
+      })
+      .catch((error) => {
+        console.error("Erro: ", error);
+      });
   });
 
 //Envia o o formulário e cadastra o novo cliente via POST
@@ -72,6 +83,7 @@ form_clientes.addEventListener("submit", (e) => {
   })
     .then((response) => {
       if (!response.ok) {
+        window.alert("Erro ao adicionar cliente.");
         throw new Error("Erro ao adicionar cliente.");
       }
       return response.json();
