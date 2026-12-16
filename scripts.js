@@ -3,6 +3,7 @@ const clientes_cadastrados = document.querySelector("#ul_clientes");
 const form_clientes = document.querySelector("#form_clientes");
 const msg_vazio = document.querySelector("#msg_vazio");
 const msg_cadastro = document.querySelector("#msg_cadastro");
+const API = `https://6b20611c8adfc6ddf4fb584e.mockapi.io/clientes/`;
 
 //Cria o <li> na tela com os dados do cliente e o botão de excluir
 function renderC(cliente) {
@@ -12,54 +13,52 @@ function renderC(cliente) {
   const btnRemove = item.querySelector("button");
 
   //Exclui na API e remove o item da tela se der certo
-  btnRemove.addEventListener("click", () => {
-    fetch(
-      `https://6b20611c8adfc6ddf4fb584e.mockapi.io/clientes/${cliente.id}`,
-      {
+
+  btnRemove.addEventListener("click", async () => {
+    try {
+      const response = await fetch(`${API}${cliente.id}`, {
         method: "DELETE",
-      },
-    )
-      .then((response) => {
-        if (!response.ok) {
-          window.alert("Erro ao excluir cliente da lista.");
-          throw new Error("Erro ao excluir cliente da lista.");
-        }
-        item.remove();
-        //Se não sobrou nenhum <li>, mostra o aviso de lista vazia de novo
-        if (clientes_cadastrados.children.length === 0) {
-          msg_vazio.style.display = "block";
-        }
-      })
-      .catch((error) => {
-        console.error("Erro: ", error);
       });
+      if (!response.ok) {
+        window.alert("Erro ao excluir cliente da lista.");
+        throw new Error("Erro ao excluir cliente da lista.");
+      }
+      //Se não sobrou nenhum <li>, mostra o aviso de lista vazia de novo
+      item.remove();
+      if (clientes_cadastrados.children.length === 0) {
+        msg_vazio.style.display = "block";
+      }
+    } catch (error) {
+      console.error("Erro: ", error);
+    }
   });
+
   //Esconde o aviso de lista vazia assim que existe pelo menos um cliente
   msg_vazio.style.display = "none";
   clientes_cadastrados.appendChild(item);
 }
 
 //Busca os clientes já salvos assim que a página carrega, e cria um <li> pra cada um deles
-fetch("https://6b20611c8adfc6ddf4fb584e.mockapi.io/clientes")
-  .then((response) => {
+const renderPage = async () => {
+  try {
+    const response = await fetch(API);
     if (!response.ok) {
       window.alert("Erro na requisição.");
-      throw new Error("Erro na requisição.");
+      throw new Error("Erro na requisição");
     }
-    return response.json();
-  })
-  .then((lista_cadastrados) => {
-    lista_cadastrados
-      .forEach((cliente) => {
-        renderC(cliente);
-      })
-      .catch((error) => {
-        console.error("Erro: ", error);
-      });
-  });
+    const listaCadastrados = await response.json();
+    Array.isArray(listaCadastrados);
+    listaCadastrados.forEach((cliente) => {
+      renderC(cliente);
+    });
+  } catch (error) {
+    console.error("Erro: ", error);
+  }
+};
+renderPage();
 
 //Envia o o formulário e cadastra o novo cliente via POST
-form_clientes.addEventListener("submit", (e) => {
+form_clientes.addEventListener("submit", async (e) => {
   e.preventDefault(); //Evita que a página recarregue ao enviar
   const name = document.querySelector("#nome").value;
   const email = document.querySelector("#email").value;
@@ -71,32 +70,31 @@ form_clientes.addEventListener("submit", (e) => {
     return;
   }
 
-  fetch("https://6b20611c8adfc6ddf4fb584e.mockapi.io/clientes", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      name: name,
-      email: email,
-    }),
-  })
-    .then((response) => {
-      if (!response.ok) {
-        window.alert("Erro ao adicionar cliente.");
-        throw new Error("Erro ao adicionar cliente.");
-      }
-      return response.json();
-    })
-    .then((cliente) => {
-      //Atualiza a lista, limpa os campos e mostra a confirmação
-      renderC(cliente);
-      inputN.value = "";
-      inputE.value = "";
-      inputN.focus();
-      msg_cadastro.textContent = "Cliente cadastrado!";
-    })
-    .catch((error) => {
-      console.error("Erro: ", error);
+  try {
+    const response = await fetch(API, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        name: name,
+        email: email,
+      }),
     });
+    if (!response.ok) {
+      window.alert("Erro ao adicionar cliente.");
+      throw new Error("Erro ao adicinioar cliente.");
+    }
+    const clienteCriado = await response.json();
+
+    //Atualiza a lista, limpa os campos e mostra a confirmação
+    renderC(clienteCriado);
+
+    inputN.value.trim = "";
+    inputE.value.trim = "";
+    inputN.focus();
+    msg_cadastro.textContent = "Cliente cadastrado!";
+  } catch (error) {
+    console.error("Erro: ", error);
+  }
 });
