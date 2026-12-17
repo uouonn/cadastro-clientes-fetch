@@ -3,6 +3,8 @@ const clientes_cadastrados = document.querySelector("#ul_clientes");
 const form_clientes = document.querySelector("#form_clientes");
 const msg_vazio = document.querySelector("#msg_vazio");
 const msg_cadastro = document.querySelector("#msg_cadastro");
+
+//API
 const API = `https://6b20611c8adfc6ddf4fb584e.mockapi.io/clientes/`;
 
 //Cria o <li> na tela com os dados do cliente e o botão de excluir
